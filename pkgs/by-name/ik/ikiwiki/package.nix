@@ -3,10 +3,11 @@
   stdenv,
   fetchurl,
   fetchpatch,
+  pkgs,
   perlPackages,
+  imagemagick,
   gettext,
   makeWrapper,
-  ImageMagick,
   which,
   highlight,
   gitSupport ? false,
@@ -28,6 +29,14 @@
   extraUtils ? [ ],
 }:
 
+let
+  perlImageMagick =
+    (perlPackages.override {
+      pkgs = pkgs // {
+        inherit imagemagick;
+      };
+    }).ImageMagick;
+in
 stdenv.mkDerivation rec {
   pname = "ikiwiki";
   version = "3.20200202.3";
@@ -41,6 +50,7 @@ stdenv.mkDerivation rec {
   buildInputs = [
     which
     highlight
+    perlImageMagick
   ]
   ++ (with perlPackages; [
     perl
@@ -57,7 +67,6 @@ stdenv.mkDerivation rec {
     LocaleGettext
     RpcXML
     XMLSimple
-    ImageMagick
     YAML
     YAMLLibYAML
     HTMLTree
